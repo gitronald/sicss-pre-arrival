@@ -1,0 +1,37 @@
+# Flags pushes to main or dev by anyone who isn't an organizer.
+# GitHub's free plan can't block a push to a private repository, so this is
+# a check instead: the run fails with a red X on the branch, and GitHub emails
+# the person who pushed. Merging a pull request on GitHub counts as a push by
+# whoever merged it, so organizer merges pass and self-merges are flagged.
+name: Check pushes
+
+on:
+  push:
+    branches: [main, dev]
+
+env:
+  # GitHub handles of your organizers, separated by spaces.
+  ORGANIZERS: "gitronald"
+
+jobs:
+  check-pusher:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the pusher is an organizer
+        env:
+          PUSHER: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          for user in $ORGANIZERS; do
+            if [ "$PUSHER" = "$user" ]; then
+              echo "Push to $BRANCH by $PUSHER is allowed."
+              exit 0
+            fi
+          done
+          echo "Error: $PUSHER pushed to $BRANCH, which is reserved for organizers."
+          if [ "$BRANCH" = "dev" ]; then
+            echo "If you merged your own pull request, nothing needs undoing - let the organizers know, and next time wait for them to review and merge it."
+          else
+            echo "Please undo this push and open a pull request into dev instead - see pre-arrival/tasks/01-setup-test/instructions.md."
+          fi
+          exit 1

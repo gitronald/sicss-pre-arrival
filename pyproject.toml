@@ -1,0 +1,14 @@
+[project]
+name = "sicss-pre-arrival"
+version = "0.1.0"
+description = "Python environment and pre-arrival setup test for a SICSS location"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "numpy",
+    "pandas",
+    "polars",
+    "matplotlib",
+    "requests",
+    "jupyter",
+]
